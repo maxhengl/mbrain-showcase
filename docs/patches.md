@@ -1,6 +1,6 @@
-# The 30 local patches
+# The 32 local patches
 
-mbrain runs gbrain **0.60.26.0** plus 30 local commits. gbrain is MIT licensed; the patches live in the private repo as `git format-patch` files and are re-applied on every upgrade. A wrapper script warns at startup if a patch marker has gone missing, because an upgrade that silently drops a patch would bring back the failure it fixed with nothing saying so.
+mbrain runs gbrain **0.60.826.0** plus 32 local commits. gbrain is MIT licensed; the patches live in the private repo as `git format-patch` files and are re-applied on every upgrade. A wrapper script warns at startup if a patch marker has gone missing, because an upgrade that silently drops a patch would bring back the failure it fixed with nothing saying so.
 
 Every patch below was written against a measured failure. Most ship with a regression test that was mutation-checked: disable the fix, confirm the test fails.
 
@@ -53,7 +53,9 @@ Every patch below was written against a measured failure. Most ship with a regre
 | 19 | Records which atoms produced each concept page, so a correction can propagate upward. Production had zero such links. |
 | 23 | Makes pages written by mbrain's own entity engine reviewable. 249 pages were marked unverified but only 178 could enter the review queue. |
 | 30 | Keeps artifact bodies and attachment text when importing Claude conversation exports. |
+| 31 | Fixes from an adversarial review of the 0.60.826.0 upgrade: a new household scan now hides quarantined pages, and a second purge path (concept rebuild) sits behind the same no-deletion gate as patch 28. |
+| 32 | Test-suite regressions found by running the full unit suite on clean upstream and on the patched tree with the same runner, and comparing failure by failure. |
 
 ## Upgrading with patches
 
-Upgrades are done by checking out a validated release and re-applying the patch set, never by `git pull` into the patched tree. Before switching engines from 0.51 to 0.60, both ran in parallel on the same frozen database dump: long-question `think` scored 0.69 and 0.67, equal within noise. A full rollback set (tag, patch files, database dump) is kept for every upgrade.
+Upgrades are done by checking out a validated release and re-applying the patch set, never by `git pull` into the patched tree. Before each engine switch, old and new run in parallel on the same frozen database dump. 0.51 against 0.60: long-question `think` 0.69 and 0.67, equal within noise. 0.60.26 against 0.60.826 (10 December 2026): `think` 0.67 and 0.65, short-question search nDCG@5 0.86 on both. A full rollback set (tag, patch files, database dump) is kept for every upgrade.

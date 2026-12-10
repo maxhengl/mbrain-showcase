@@ -32,7 +32,7 @@ flowchart LR
     D[(Markdown files in git)]
     Q[quarantine/ - untrusted, human gate]
   end
-  subgraph Engine["gbrain + 30 local patches"]
+  subgraph Engine["gbrain + 32 local patches"]
     E[(Postgres 17 + pgvector)]
     F[Local embeddings: bge-m3 via Ollama]
     G[Hybrid search: vectors + German full-text + graph]
@@ -66,7 +66,7 @@ More detail: [docs/architecture.md](docs/architecture.md).
 
 ## What I improved over gbrain, with numbers
 
-gbrain is a strong engine. Running it on a real, messy, bilingual personal corpus exposed failures that a demo corpus never would. I keep **30 local patches** on gbrain 0.60.26.0. The full list is in [docs/patches.md](docs/patches.md); these are the ones that moved a number.
+gbrain is a strong engine. Running it on a real, messy, bilingual personal corpus exposed failures that a demo corpus never would. I keep **32 local patches** on gbrain 0.60.826.0. The full list is in [docs/patches.md](docs/patches.md); these are the ones that moved a number.
 
 | Problem | What I measured | After the fix |
 |---|---|---|
