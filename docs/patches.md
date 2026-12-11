@@ -22,7 +22,7 @@ Every patch below was written against a measured failure. Most ship with a regre
 
 | # | What it fixes |
 |---|---|
-| 11 | Query reduction: search the question *and* its four rarest terms, interleave both result lists, print the reduced query in the footer. Long-question score 0.14 to 0.61. gbrain has query expansion but no reduction, so this is a deliberate deviation and is labelled as one. |
+| 11 | Query reduction: search the question *and* its four rarest terms, interleave both result lists, print the reduced query in the footer. On the 17-question long suite (3 runs each), answers citing the right page went from 0.14 to 0.61. gbrain has query expansion but no reduction, so this is a deliberate deviation and is labelled as one. |
 | 12 | German fix for 11: nouns (capitalised mid-sentence) win over raw rarity, which is inverted for German in a mostly-English corpus. |
 | 13 | Infers a graph anchor from the question so the graph walk actually runs. Graph hits per answer went from 0 to 207 to 259. |
 | 14 | Applies the search exclusion list to the graph and timeline arms too. 435 of 2,138 walked pages (20.3%) had been in excluded areas. |

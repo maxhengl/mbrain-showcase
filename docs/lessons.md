@@ -22,7 +22,7 @@ gbrain's budget meter looks up each model in a price table. A model missing from
 
 ## Five confident diagnoses, all wrong
 
-Long questions scored 0.14 while short ones scored 0.80. Before the real cause was found, five plausible explanations were each measured and each moved nothing:
+On long questions, only 0.14 of answers cited the right page, while search on short questions scored nDCG@5 0.80. Before the real cause was found, five plausible explanations were each measured and each moved nothing:
 
 1. "The reranker is the fix." It could not be: the target pages were missing from the candidate pool entirely, and a reranker only reorders what it is given.
 2. "Hub concept pages bury the sources." Suppressing them: 2/17 to 2/17. Suppressing the entire synthesis layer: 3/17.
