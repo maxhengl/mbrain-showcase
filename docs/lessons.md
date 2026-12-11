@@ -1,55 +1,57 @@
-# Failures that looked like success
+# Things that looked fine and weren't
 
-The prime directive is that a confident wrong answer is worse than no answer. Most of what that means in practice is learning to distrust green output. These are real incidents from running mbrain between August and December 2026.
+The main rule is that a confident wrong answer is worse than no answer. In practice that mostly means learning not to trust green output. These all actually happened between August and December 2026.
 
-## The sync that reported 599 changes and wrote nothing
+## Sync said 599 changes and wrote nothing
 
-gbrain's sync prints a count of files git saw change. It does not print what reached the database. A run showing `~599 modified` next to `0 chunks created` is what a fully hash-matched no-op looks like. Separately, five frontmatter keys (including `quarantine`) are stripped before the content hash, so editing only those keys is a genuine no-op. That is how 83 quarantine markers sat on disk while the database held zero of them.
+gbrain's sync prints how many files git saw change. It doesn't print what actually reached the database. A run saying `~599 modified` next to `0 chunks created` is exactly what a sync looks like when nothing changed at all.
 
-**Rule that came out of it:** verify on the database plane. Read the field back with `get`; a green sync is not evidence.
+On top of that, five frontmatter fields (one of them `quarantine`) are left out of the content hash, so editing only those fields does nothing. That's how 83 quarantine markers were sitting in the files while the database had zero of them.
 
-## The migration that dropped the config
+What I took from it: check the database, read the field back. A green sync proves nothing.
 
-Moving from an embedded database to local Postgres copied every page byte-for-byte, and that part was verified. It also silently left behind the database-side configuration. Three casualties surfaced one at a time: a deliberately disabled reranker came back on, and an exclusion that keeps imported sources out of the orphan count disappeared, so the same orphan command reported 2,712 instead of 1,486 without a single page changing.
+## The database move lost its settings
 
-**Rule:** when you migrate, diff the configuration as well as the content.
+Moving from an embedded database to local Postgres copied every page byte for byte, and we checked that. What we didn't notice is that the settings stored in the database stayed behind. Three things broke one after another. A reranker I had turned off on purpose came back on. A setting that keeps imported sources out of the orphan count disappeared, so the same orphan command said 2,712 instead of 1,486 without a single page changing.
 
-## The spend cap that switched itself off
+What I took from it: when you move a database, compare the settings too, not just the content.
 
-gbrain's budget meter looks up each model in a price table. A model missing from the table is allowed through at an estimated cost of zero, with one warning to stderr, and the cap is bypassed for that call and every call after it. The model mbrain routes background work to is exactly such a model.
+## The spending cap turned itself off
 
-**Rule:** the real ceiling lives at the provider account, and `--dry-run` is not free either: on some commands it still makes paid calls and writes rows.
+gbrain's budget check looks up each model in a price table. If a model isn't in the table, it's let through at a cost of zero, with one warning, and the cap is off for that call and every call after. The model my background jobs use is exactly such a model.
+
+What I took from it: the real spending limit has to sit at the provider account. Also, `--dry-run` isn't free - on some commands it still makes paid calls and writes to the database.
 
 ## Five confident diagnoses, all wrong
 
-On long questions, only 0.14 of answers cited the right page, while search on short questions scored nDCG@5 0.80. Before the real cause was found, five plausible explanations were each measured and each moved nothing:
+On long questions only 0.14 of answers cited the right page, while search on short questions scored nDCG@5 0.80. Before we found the real cause, five explanations came up and every single one changed nothing when measured:
 
-1. "The reranker is the fix." It could not be: the target pages were missing from the candidate pool entirely, and a reranker only reorders what it is given.
-2. "Hub concept pages bury the sources." Suppressing them: 2/17 to 2/17. Suppressing the entire synthesis layer: 3/17.
-3. "About 2,000 chunks are unembedded." They belonged to soft-deleted pages. Live coverage was 100%; the health check counted deleted rows.
-4. "The graph arm is dead." True, and irrelevant: nothing invoked it.
-5. "Namespace drift made a page invisible." The page ranked third for a well-formed query.
+1. "The reranker will fix it." It couldn't: the right pages weren't even in the list, and a reranker only reorders what it gets.
+2. "Big summary pages bury the sources." Hiding them: 2/17 to 2/17. Hiding all summaries: 3/17.
+3. "About 2,000 chunks have no embeddings." They belonged to deleted pages. Live coverage was 100%, the health check was counting deleted rows.
+4. "The graph search is dead." True, and irrelevant, because nothing used it.
+5. "A namespace change made a page invisible." The page came up third for a normal question.
 
-The actual cause: prepending question framing ("What did I learn from…") removes a document that otherwise ranks first. The fix was query reduction (patch 11).
+The real cause: putting question words in front ("What did I learn from...") pushes out a page that otherwise ranks first. The fix was searching a shorter version of the question as well (patch 11).
 
-**Rule:** a diagnosis is a hypothesis until a number moves.
+What I took from it: a diagnosis is a guess until a number moves.
 
-## The reranker that was on three times
+## The reranker that was "on" three times
 
-The reranker was configured `enabled=true` three times, returned well-formed results, and produced output byte-identical to the no-reranker baseline, because production code catches every error and returns the unreranked list. The first counter written to catch this was itself broken: it matched a stale event from another week and reported "no new failures" while every call returned HTTP 500.
+The reranker was set to `enabled=true` three times. Every time it returned normal-looking results, and every time they were byte for byte the same as without it, because the code catches every error and quietly returns the original list. The first counter we built to catch this was broken too: it read an old event from another week and said "no new failures" while every call was failing with HTTP 500.
 
-**Rule:** production may fail open for availability. A benchmark must fail closed. Count executions from outside the thing under test, give the counter a positive control in the same run, and abort on `enabled && calls == 0`.
+What I took from it: the app can fall back quietly so it keeps working, but a benchmark can't. Count the calls from outside the thing you're testing, prove the counter works in the same run, and stop when something is on but never runs.
 
-## The nightly job that died silently
+## The nightly job died and nobody noticed
 
-`launchd` fired the nightly job and it exited instantly with code 126. The error went to a log file nothing read, and the main log simply stopped growing. A missing line is not a signal anyone watches for. The job now writes a heartbeat line first, and its absence is checked.
+The scheduler started the nightly job and it crashed right away with exit code 126. The error went into a log file nothing reads, and the main log just stopped growing. A missing line is not something anyone watches for. Now the job writes a "started" line first, and we check that it's there.
 
-## The commit that did not exist
+## The commit that didn't exist
 
-A session reporting a fix to the verification rules cited a commit hash from memory. The hash did not exist. Another session caught it by running `git show`.
+A session reporting a fix to these very rules quoted a commit hash from memory. That commit didn't exist. Another session caught it by running `git show`.
 
-**Rule:** copy identifiers from tool output, never recall them. A hash, a file path or a line number typed from memory looks exactly like one that was checked.
+What I took from it: copy hashes, paths and line numbers from real output, never from memory. One typed from memory looks exactly like one that was checked.
 
-## What actually catches errors
+## What actually catches mistakes
 
-Across one day of auditing, six confident wrong claims were caught. None were caught by re-reading, by being careful, or by a rule. Every one was caught when a *different* session opened the primary source. The cheapest version is one question: "which file did you open, and what line?"
+In one day of checking, six confident wrong claims got caught. Not one was caught by re-reading, by being careful, or by a rule. Every single one was caught when a different session opened the actual source. The cheapest version of that is one question: "which file did you open, and which line?"
