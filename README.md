@@ -39,13 +39,13 @@ Model: openrouter:deepseek/deepseek-v4-flash-0731 | Pages: 17 | Takes: 0 | Graph
 
 That was August: 4 trap questions and 1 real one, zero made-up answers, and the real one came back right with its source.
 
+There's also a mistake in the trap answer. It says "no record exists in this brain", but it only looked at the pages it found. A later fix makes it only claim what it actually checked. In a blind test over 180 answers, the too-broad wording went from 19 of 27 down to 6 of 36, and it didn't get worse at the right answers.
+
 In December we did it again, bigger, with new questions frozen before the first run and every answer judged blind by a second model:
 
 - **Traps:** 16 questions about invented people, events and ids, or with a false premise about something real (like asking why a decision turned a feature on when it actually turned it off). 48 runs, zero confident made-up answers. In 3 runs it said there was no record of the wrong date and then offered a different upgrade as the closest match, which is the kind of answer I keep an eye on.
 - **Real facts:** 18 runs on questions that do have an answer in the brain. 9 came back right. Most of the others said "no record" for something that is there, and once it gave a real number from the wrong upgrade with full confidence. So it refuses more than it should, and I'd never call it accurate on facts yet.
 - **Normal questions:** 10 out of 13 right, in August and again in December. I set the bar at 11 before the first run, so that part still fails.
-
-There's also a mistake in the trap answer. It says "no record exists in this brain", but it only looked at the pages it found. A later fix makes it only claim what it actually checked. In a blind test over 180 answers, the too-broad wording went from 19 of 27 down to 6 of 36, and it didn't get worse at the right answers.
 
 ## Long questions broke it, and the obvious reasons were all wrong
 
@@ -85,7 +85,7 @@ So the honest number is about 0.6 to 0.8, depending on the questions. The new on
 
 ## How the test could still be wrong
 
-Every question, every right answer and every grade was written or judged by an AI model, and I haven't graded any of them by hand yet. All answers come from one model, and each question ran 3 times. Grading only counts an answer as right if it cites the one page the question was written from; a blind check of the misses found that about 3 in 10 were actually right with a different page. The next step is me grading 20 random answers myself.
+Every question, every right answer and every grade was written or judged by an AI model, and I haven't graded any of them by hand yet. All answers come from one model, and each question ran 3 times. Grading only counts an answer as right if it cites the one page the question was written from; a blind check of the misses found that about 3 in 10 were actually right with a different page. The obvious next step is grading 20 random answers by hand.
 
 ## The reranker that was "on" three times
 
