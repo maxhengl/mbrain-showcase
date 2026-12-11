@@ -24,7 +24,7 @@ What I took from it: the real spending limit has to sit at the provider account.
 
 ## Five confident diagnoses, all wrong
 
-On long questions only 0.14 of answers cited the right page, while search on short questions scored nDCG@5 0.80. Before we found the real cause, five explanations came up and every single one changed nothing when measured:
+In August, on long questions only 0.14 of answers cited the right page, while search on short questions scored nDCG@5 0.80. Before we found the real cause, five explanations came up and every single one changed nothing when measured:
 
 1. "The reranker will fix it." It couldn't: the right pages weren't even in the list, and a reranker only reorders what it gets.
 2. "Big summary pages bury the sources." Hiding them: 2/17 to 2/17. Hiding all summaries: 3/17.

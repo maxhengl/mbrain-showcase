@@ -22,7 +22,7 @@ Every patch fixes something we actually saw go wrong. Most come with a test, and
 
 | # | What it fixes |
 |---|---|
-| 11 | Searches the question and also its four rarest words, mixes both lists and prints the short version under the answer. On the 17 long test questions (3 runs each), answers citing the right page went from 0.14 to 0.61. gbrain doesn't do this, so it's a deliberate change and marked as one. |
+| 11 | Searches the question and also its four rarest words, mixes both lists and prints the short version under the answer. In August, on the 17 long test questions it was built on (3 runs each), answers citing the right page went from 0.14 to 0.61. Re-tested in December: about 0.6 on those 17 and about 0.8 on 25 fresh, more specific ones. gbrain doesn't do this, so it's a deliberate change and marked as one. |
 | 12 | The German fix for 11: nouns (capital letter mid-sentence) win over pure rarity, which works backwards for German in a mostly English brain. |
 | 13 | Guesses which page the question is about, so the link search actually runs. Link hits per answer went from 0 to 207-259. |
 | 14 | Applies the search exclusions to the link and timeline searches too. 435 of 2,138 pages it walked through (20.3%) were in areas that should have been excluded. |

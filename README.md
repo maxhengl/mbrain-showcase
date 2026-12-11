@@ -37,13 +37,19 @@ The backup of `brain.pglite` taken before the aborted [...] re-slug on 2026-08-1
 Model: openrouter:deepseek/deepseek-v4-flash-0731 | Pages: 17 | Takes: 0 | Graph: 0 | Citations: 1
 ```
 
-Result: 4 trap questions and 1 real one, zero made-up answers, and the real one came back right with its source. In the same round it got 10 out of 13 normal questions right. I had set the bar at 11 before we started, so that part failed.
+That was August: 4 trap questions and 1 real one, zero made-up answers, and the real one came back right with its source.
+
+In December we did it again, bigger, with new questions frozen before the first run and every answer judged blind by a second model:
+
+- **Traps:** 16 questions about invented people, events and ids, or with a false premise about something real (like asking why a decision turned a feature on when it actually turned it off). 48 runs, zero confident made-up answers. In 3 runs it said there was no record of the wrong date and then offered a different upgrade as the closest match, which is the kind of answer I keep an eye on.
+- **Real facts:** 18 runs on questions that do have an answer in the brain. 9 came back right. Most of the others said "no record" for something that is there, and once it gave a real number from the wrong upgrade with full confidence. So it refuses more than it should, and I'd never call it accurate on facts yet.
+- **Normal questions:** 10 out of 13 right, in August and again in December. I set the bar at 11 before the first run, so that part still fails.
 
 There's also a mistake in the trap answer. It says "no record exists in this brain", but it only looked at the pages it found. A later fix makes it only claim what it actually checked. In a blind test over 180 answers, the too-broad wording went from 19 of 27 down to 6 of 36, and it didn't get worse at the right answers.
 
 ## Long questions broke it, and the obvious reasons were all wrong
 
-Short questions worked. Long ones mostly didn't.
+Short questions worked. Long ones mostly didn't. This is the August story, measured on the same 17 questions the fix was built on:
 
 | Measured 15 August 2026 | Test size | Before | After |
 |---|---|---|---|
@@ -65,7 +71,21 @@ The real cause was the question. Searching "Rumelt" found the right page first. 
 
 The fix searches the question and also its four rarest words, then mixes both result lists. German needed its own fix. In a mostly English brain, German nouns look common and filler words look rare, so now words with a capital letter mid-sentence (German nouns) win. The short version of the question is printed under every answer, so you always see what it actually searched for. gbrain doesn't do this, so it's a deliberate change and it's marked as one.
 
-It's still not perfect. On a December copy of the database, plain search on long questions scores 0.30 (nDCG@5), and 33 of 51 answers cite the right page (0.65). The second number is what an answer depends on, and the short-question search is why it holds up.
+Because the fix was built on those 17 questions, I re-tested it on 11 December with a fresh set too: 25 long questions written from pages drawn at random and frozen before any run.
+
+| Re-tested 11 December 2026 | Test size | Result |
+|---|---|---|
+| Answer cites the right page, original questions | 17 questions, 3 runs each | 0.63, between 0.59 and 0.71 per run |
+| Answer cites the right page, new questions | 25 questions, 3 runs each | 0.81, between 0.72 and 0.92 per run |
+| Plain search, nDCG@5, short questions | 17 questions | 0.86 |
+| Plain search, nDCG@5, new long questions | 25 questions | 0.82 |
+| Plain search, nDCG@5, original long questions | 17 questions | 0.24 |
+
+So the honest number is about 0.6 to 0.8, depending on the questions. The new ones are more specific, so they're easier. Four of the original 17 point at pages that are basically empty, so those can't be answered at all. One run can move by five questions, which is why I give ranges and not one exact number.
+
+## How the test could still be wrong
+
+Every question, every right answer and every grade was written or judged by an AI model, and I haven't graded any of them by hand yet. All answers come from one model, and each question ran 3 times. Grading only counts an answer as right if it cites the one page the question was written from; a blind check of the misses found that about 3 in 10 were actually right with a different page. The next step is me grading 20 random answers myself.
 
 ## The reranker that was "on" three times
 
@@ -116,6 +136,6 @@ I run 32 small patches on gbrain 0.60.826.0. Each one fixes something that actua
 
 ## Status
 
-It's a personal tool on one MacBook. The tests are small and self-made, so read the numbers that way: 17 long questions, 17 short ones, 13 in the fact round.
+It's a personal tool on one MacBook. The tests are small and self-made, so read the numbers that way: 17 original and 25 new long questions, 17 short ones, 16 traps, 6 real-fact controls and 13 in the fact round.
 
 Built on [gbrain](https://github.com/garrytan/gbrain) by Garry Tan, MIT. This write-up is MIT too, see [LICENSE](LICENSE). The patch code isn't in here.
